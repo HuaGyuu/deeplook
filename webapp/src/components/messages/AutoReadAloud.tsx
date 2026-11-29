@@ -7,8 +7,8 @@ import { describeReadAloudError, toggleReadAloud } from '../../services/speech/r
 import { showToast } from '../base/toastState.js'
 
 /**
- * 自动朗读新回复：回复从「生成中」变为「完成」时自动开始朗读。
- * 切换会话、加载历史、停止生成都不会触发；只朗读当前会话最后一条刚完成的回复。
+ * 自动朗读新回复：靠「生成中 → 完成」的状态跃迁触发。
+ * 这样新建会话的第一条回复也能朗读；切换会话、加载历史时 streaming 一直是 false，不会误读旧消息。
  */
 export const AutoReadAloud = () => {
   const enabled = useSettings((state) => state.autoReadAloud)
@@ -21,39 +21,39 @@ export const AutoReadAloud = () => {
   const streaming = useChatStore((state) =>
     state.activeId === null ? false : Object.hasOwn(state.streaming, state.activeId)
   )
-  /** 已处理过的回复 id，避免重复朗读 */
-  const handledRef = useRef<string | null>(null)
-  /** 进入会话时记下当时的最后一条，历史消息不朗读 */
-  const baselineRef = useRef<{ sessionId: string | null; messageId: string | null }>({
+  /** 上一次观察到的会话与生成状态，用来识别「刚生成完」这一刻 */
+  const previousRef = useRef<{ sessionId: string | null; streaming: boolean }>({
     sessionId: null,
-    messageId: null,
+    streaming: false,
   })
 
   useEffect(() => {
-    if (!session) {
-      baselineRef.current = { sessionId: activeId, messageId: null }
+    const previous = previousRef.current
+    // 切换会话：只记录当前状态，不做朗读
+    if (previous.sessionId !== activeId) {
+      previousRef.current = { sessionId: activeId, streaming }
       return
     }
-    const messages = getVisibleMessages(session)
-    const last = messages.at(-1)
-    const lastId = last?.role === 'assistant' ? last.id : null
-    if (baselineRef.current.sessionId !== activeId) {
-      baselineRef.current = { sessionId: activeId, messageId: lastId }
-      handledRef.current = lastId
+    if (streaming) {
+      previousRef.current = { sessionId: activeId, streaming: true }
       return
     }
-    if (!enabled || streaming || !last || last.role !== 'assistant') {
+    // 没有经历「生成中 → 完成」的跃迁（加载历史、切换分支等），不朗读
+    if (!previous.streaming) {
       return
     }
-    if (last.status !== 'done' || handledRef.current === last.id) {
+    previousRef.current = { sessionId: activeId, streaming: false }
+    if (!enabled || !session) {
       return
     }
-    const view = buildReplyView(last, false)
-    const text = view.answer?.text?.trim()
+    const last = getVisibleMessages(session).at(-1)
+    if (!last || last.role !== 'assistant' || last.status !== 'done') {
+      return
+    }
+    const text = buildReplyView(last, false).answer?.text?.trim()
     if (!text) {
       return
     }
-    handledRef.current = last.id
     toggleReadAloud(last.id, text, (error) => showToast(describeReadAloudError(error)))
   }, [enabled, activeId, session, streaming])
 
