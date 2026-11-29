@@ -1,3 +1,4 @@
+import { useAccount } from '../account.js'
 import { ApiError, API_ORIGIN, request } from './client.js'
 
 /**
@@ -7,6 +8,18 @@ import { ApiError, API_ORIGIN, request } from './client.js'
  * 鉴权都用 Authorization: Bearer。
  */
 const TOOLS_BASE_URL = `${API_ORIGIN}/v1/tools`
+
+/**
+ * 语音接口的鉴权头：与聊天请求保持一致——已登录 DeepSeek 账号时用账号令牌，
+ * 否则用 API Key。登录后不填 API Key 也能朗读/转写。
+ */
+const speechHeaders = (apiKey: string): Record<string, string> => {
+  const accountToken = useAccount.getState().token
+  if (accountToken) {
+    return { 'x-dsh-auth-token': accountToken }
+  }
+  return { Authorization: `Bearer ${apiKey}` }
+}
 
 export type TtsVoice = 'stella' | 'tide'
 
@@ -23,7 +36,7 @@ export const transcribe = async (
   form.append('file', audio, 'recording.wav')
   const response = await request(`${TOOLS_BASE_URL}/asr`, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${apiKey}` },
+    headers: speechHeaders(apiKey),
     body: form,
     signal,
   })
@@ -55,7 +68,7 @@ export const synthesize = async (
 ): Promise<ReadableStream<Uint8Array>> => {
   const response = await request(`${TOOLS_BASE_URL}/tts`, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+    headers: { ...speechHeaders(apiKey), 'Content-Type': 'application/json' },
     body: JSON.stringify({
       text,
       voice_id: voice,

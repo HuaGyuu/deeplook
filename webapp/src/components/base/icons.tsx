@@ -661,7 +661,7 @@ export const IconVolumeOutline16 = () => (
   </svg>
 )
 
-/** 扬声器带斜线（静音）：自动朗读关闭 */
+/** 扬声器带斜线（静音）：自动朗读关闭。音波与开启态完全一致，保证只差一道斜线 */
 export const IconVolumeMuteOutline16 = () => (
   <svg width={16} height={16} viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
     <path
@@ -670,8 +670,8 @@ export const IconVolumeMuteOutline16 = () => (
       strokeWidth="1.3"
       strokeLinejoin="round"
     />
-    <path d="M11.6 6a3.6 3.6 0 0 1 .5 2.2" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
-    <path d="M13.6 4a6.3 6.3 0 0 1 1 4.4" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+    <path d="M11.4 5.6a3.6 3.6 0 0 1 0 4.8" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+    <path d="M13.4 3.7a6.3 6.3 0 0 1 0 8.6" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
     <path d="M2.2 13.8 13.8 2.2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
   </svg>
 )
@@ -690,7 +690,7 @@ export const IconVolumeOutline20 = () => (
   </svg>
 )
 
-/** 顶栏 20px：自动朗读关闭（带斜线） */
+/** 顶栏 20px：自动朗读关闭（带斜线）。音波与开启态完全一致，保证只差一道斜线 */
 export const IconVolumeMuteOutline20 = () => (
   <svg width={20} height={20} viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
     <path
@@ -699,8 +699,8 @@ export const IconVolumeMuteOutline20 = () => (
       strokeWidth="1.3"
       strokeLinejoin="round"
     />
-    <path d="M11.6 6a3.6 3.6 0 0 1 .5 2.2" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
-    <path d="M13.6 4a6.3 6.3 0 0 1 1 4.4" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+    <path d="M11.4 5.6a3.6 3.6 0 0 1 0 4.8" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+    <path d="M13.4 3.7a6.3 6.3 0 0 1 0 8.6" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
     <path d="M2.2 13.8 13.8 2.2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
   </svg>
 )
