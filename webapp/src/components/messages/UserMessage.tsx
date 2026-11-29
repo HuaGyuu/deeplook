@@ -9,10 +9,6 @@ import type { UserMessage as UserMessageType } from '../../services/chat/types.j
 import { Button } from '../base/Button.js'
 import { IconButton } from '../base/IconButton.js'
 import { ensureApiKey } from '../settings/settingsDialogState.js'
-import { getDraft, setDraftText } from '../../services/chat/drafts.js'
-import { showToast } from '../base/toastState.js'
-import { MessageActionSheet, type MessageAction } from './MessageActionSheet.js'
-import { useLongPress } from './useLongPress.js'
 import {
   BranchSwitcher,
   type MessageVersions,
@@ -48,40 +44,6 @@ export const UserMessage = memo(function UserMessage({
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const isMobile = useIsMobile()
   const canSend = !busy && (draft.trim() !== '' || message.files.length > 0)
-  const [actionsOpen, setActionsOpen] = useState(false)
-  const longPress = useLongPress(() => setActionsOpen(true))
-
-  const copyText = async () => {
-    try {
-      await navigator.clipboard.writeText(message.content)
-      showToast({ key: 'copied' })
-    } catch {
-      showToast({ key: 'copyFailed', type: 'error' })
-    }
-  }
-  const quote = () => {
-    const quoted = message.content
-      .split('\n')
-      .map((line) => `> ${line}`)
-      .join('\n')
-    const current = getDraft(sessionId).text
-    setDraftText(sessionId, current ? `${current}\n\n${quoted}\n` : `${quoted}\n`)
-  }
-  const actions: MessageAction[] = [
-    ...(message.content ? [{ key: 'copy', label: t('copyMessage'), onSelect: () => void copyText() }] : []),
-    ...(message.content
-      ? [{ key: 'quote', label: t('quoteMessage'), onSelect: quote }]
-      : []),
-    {
-      key: 'edit',
-      label: t('editMessage'),
-      onSelect: () => {
-        setDraft(message.content)
-        setEditing(true)
-      },
-    },
-  ]
-
   useLayoutEffect(() => {
     const textarea = textareaRef.current
     if (editing && textarea) {
@@ -98,17 +60,7 @@ export const UserMessage = memo(function UserMessage({
   }
 
   return (
-    <div
-      className={clsx(styles.container, isFirst && styles.isFirst)}
-      data-message-id={message.id}
-      {...longPress}
-      onClickCapture={(event) => {
-        if (longPress.consumeClick()) {
-          event.preventDefault()
-          event.stopPropagation()
-        }
-      }}
-    >
+    <div className={clsx(styles.container, isFirst && styles.isFirst)} data-message-id={message.id}>
       {message.files.length > 0 ? (
         <div
           className={clsx(
@@ -178,9 +130,6 @@ export const UserMessage = memo(function UserMessage({
           </div>
         </>
       )}
-      {actionsOpen ? (
-        <MessageActionSheet actions={actions} onClose={() => setActionsOpen(false)} />
-      ) : null}
     </div>
   )
 })

@@ -646,3 +646,61 @@ export const IconTextChatOutline18 = () => (
     <path d="M6.6 10.2h10.8M6.6 13.4h6.8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
   </svg>
 )
+
+/** 扬声器（有声）：自动朗读开启 */
+export const IconVolumeOutline16 = () => (
+  <svg width={16} height={16} viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path
+      d="M8.6 2.3 4.8 5.2H2.6c-.5 0-.9.4-.9.9v3.8c0 .5.4.9.9.9h2.2l3.8 2.9c.4.3 1 .0 1-.5V2.8c0-.5-.6-.8-1-.5Z"
+      stroke="currentColor"
+      strokeWidth="1.3"
+      strokeLinejoin="round"
+    />
+    <path d="M11.4 5.6a3.6 3.6 0 0 1 0 4.8" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+    <path d="M13.4 3.7a6.3 6.3 0 0 1 0 8.6" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+  </svg>
+)
+
+/** 扬声器带斜线（静音）：自动朗读关闭 */
+export const IconVolumeMuteOutline16 = () => (
+  <svg width={16} height={16} viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path
+      d="M8.6 2.3 4.8 5.2H2.6c-.5 0-.9.4-.9.9v3.8c0 .5.4.9.9.9h2.2l3.8 2.9c.4.3 1 .0 1-.5V2.8c0-.5-.6-.8-1-.5Z"
+      stroke="currentColor"
+      strokeWidth="1.3"
+      strokeLinejoin="round"
+    />
+    <path d="M11.6 6a3.6 3.6 0 0 1 .5 2.2" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+    <path d="M13.6 4a6.3 6.3 0 0 1 1 4.4" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+    <path d="M2.2 13.8 13.8 2.2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+  </svg>
+)
+
+/** 顶栏 20px：自动朗读开启 */
+export const IconVolumeOutline20 = () => (
+  <svg width={20} height={20} viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path
+      d="M8.6 2.3 4.8 5.2H2.6c-.5 0-.9.4-.9.9v3.8c0 .5.4.9.9.9h2.2l3.8 2.9c.4.3 1 .0 1-.5V2.8c0-.5-.6-.8-1-.5Z"
+      stroke="currentColor"
+      strokeWidth="1.3"
+      strokeLinejoin="round"
+    />
+    <path d="M11.4 5.6a3.6 3.6 0 0 1 0 4.8" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+    <path d="M13.4 3.7a6.3 6.3 0 0 1 0 8.6" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+  </svg>
+)
+
+/** 顶栏 20px：自动朗读关闭（带斜线） */
+export const IconVolumeMuteOutline20 = () => (
+  <svg width={20} height={20} viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path
+      d="M8.6 2.3 4.8 5.2H2.6c-.5 0-.9.4-.9.9v3.8c0 .5.4.9.9.9h2.2l3.8 2.9c.4.3 1 .0 1-.5V2.8c0-.5-.6-.8-1-.5Z"
+      stroke="currentColor"
+      strokeWidth="1.3"
+      strokeLinejoin="round"
+    />
+    <path d="M11.6 6a3.6 3.6 0 0 1 .5 2.2" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+    <path d="M13.6 4a6.3 6.3 0 0 1 1 4.4" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+    <path d="M2.2 13.8 13.8 2.2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+  </svg>
+)

@@ -46,7 +46,6 @@ import {
   setChatBackgroundAdjust,
   setLocale,
   setLocation,
-  setAutoReadAloud,
   setReadingAdjust,
   setThemePreference,
   setTtsSpeed,
@@ -1499,7 +1498,6 @@ const TtsVoiceSetting = () => {
   const t = useTranslate()
   const ttsVoice = useSettings((state) => state.ttsVoice)
   const ttsSpeed = useSettings((state) => state.ttsSpeed)
-  const autoReadAloud = useSettings((state) => state.autoReadAloud)
   return (
     <div className={styles.subpage}>
       <SettingCell
@@ -1533,22 +1531,8 @@ const TtsVoiceSetting = () => {
           onChange={(event) => setTtsSpeed(Number(event.target.value) / 100)}
         />
         <p className={styles.subpageHint}>{t('ttsSpeedHint')}</p>
+        <p className={styles.subpageHint}>{t('autoReadAloudHint')}</p>
       </div>
-      <SettingCell
-        label={t('autoReadAloudLabel')}
-        description={t('autoReadAloudHint')}
-        status={null}
-        action={
-          <Button
-            variant={autoReadAloud ? 'primary' : 'outlined'}
-            size="m"
-            className={styles.cellButton}
-            onClick={() => setAutoReadAloud(!autoReadAloud)}
-          >
-            {autoReadAloud ? t('enabled') : t('disabled')}
-          </Button>
-        }
-      />
     </div>
   )
 }

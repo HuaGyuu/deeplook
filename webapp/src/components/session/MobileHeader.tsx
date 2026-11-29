@@ -4,8 +4,8 @@ import { useTranslate } from '../../i18n/index.js'
 import { newChat } from '../../services/chat/store.js'
 import { IconButton } from '../base/IconButton.js'
 import { openMobileSider } from '../sider/mobileSiderState.js'
+import { AutoReadToggle } from '../messages/AutoReadToggle.js'
 import { CompressButton } from './CompressButton.js'
-import { ExportChatImage } from './ExportChatImage.js'
 import { openVoiceCall } from '../voiceCall/voiceCallState.js'
 import styles from './MobileHeader.module.css'
 
@@ -23,6 +23,7 @@ export const MobileHeader = ({ title, session }: { title?: string; session?: Ses
       />
       {title === undefined ? (
         <div className={styles.actions}>
+          <AutoReadToggle />
           <IconButton
             size="xl"
             tone="primary"
@@ -35,6 +36,7 @@ export const MobileHeader = ({ title, session }: { title?: string; session?: Ses
         <>
           <div className={styles.title}>{title}</div>
           <div className={styles.actions}>
+            <AutoReadToggle />
             <IconButton
               size="xl"
               tone="primary"
@@ -42,7 +44,6 @@ export const MobileHeader = ({ title, session }: { title?: string; session?: Ses
               aria-label={t('voiceCallEntry')}
               onClick={openVoiceCall}
             />
-            {session ? <ExportChatImage disabled={false} /> : null}
             {session ? <CompressButton session={session} size="xl" /> : null}
             <IconButton
               size="xl"

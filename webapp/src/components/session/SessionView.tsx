@@ -3,8 +3,8 @@ import { useIsMobile } from '../../app/viewport.js'
 import { useTranslate } from '../../i18n/index.js'
 import type { Session } from '../../services/chat/types.js'
 import { ChatInput } from '../chatInput/ChatInput.js'
+import { AutoReadToggle } from '../messages/AutoReadToggle.js'
 import { CompressButton } from './CompressButton.js'
-import { ExportChatImage } from './ExportChatImage.js'
 import { IconCallOutline16 } from '../base/icons.js'
 import { IconButton } from '../base/IconButton.js'
 import { openVoiceCall } from '../voiceCall/voiceCallState.js'
@@ -40,6 +40,7 @@ export const SessionView = ({
             {title}
           </div>
           <div className={styles.headerActions}>
+            <AutoReadToggle />
             <IconButton
               size="m"
               tone="primary"
@@ -48,7 +49,6 @@ export const SessionView = ({
               aria-label={t('voiceCallEntry')}
               onClick={openVoiceCall}
             />
-            <ExportChatImage disabled={streaming} />
             <CompressButton session={session} disabled={streaming} />
           </div>
         </div>

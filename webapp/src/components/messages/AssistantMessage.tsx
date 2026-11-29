@@ -1,15 +1,14 @@
 import { useTranslate } from '../../i18n/index.js'
 import clsx from 'clsx'
-import { memo, useState } from 'react'
+import { memo } from 'react'
 import { IconRefreshOutline16, IconWarningOutline16 } from '../base/icons.js'
 import { describeReply } from '../../services/chat/describe.js'
 import { canContinueReply } from '../../services/chat/reply.js'
 import { continueReply, regenerateReply } from '../../services/chat/store.js'
-import { stopReadAloud, toggleReadAloud, describeReadAloudError } from '../../services/speech/readAloud.js'
+import { stopReadAloud } from '../../services/speech/readAloud.js'
 import type { AssistantMessage as AssistantMessageType } from '../../services/chat/types.js'
 import { openSettings } from '../settings/settingsDialogState.js'
 import { IconButton } from '../base/IconButton.js'
-import { showToast } from '../base/toastState.js'
 import { Button } from '../base/Button.js'
 import { Markdown } from '../markdown/Markdown.js'
 import { SiteThumbnails } from '../search/SiteLogo.js'
@@ -19,8 +18,6 @@ import { CopyButton } from './CopyButton.js'
 import { ReplyArea } from './ReplyArea.js'
 import { TokenUsage } from './TokenUsage.js'
 import { useReplyView } from './useReplyView.js'
-import { MessageActionSheet, type MessageAction } from './MessageActionSheet.js'
-import { useLongPress } from './useLongPress.js'
 import {
   BranchSwitcher,
   type MessageVersions,
@@ -59,58 +56,9 @@ export const AssistantMessage = memo(function AssistantMessage({
     .join('\n\n')
   const copyText_ = responseText || notice?.text
   const waiting = streaming && view.steps.length === 0 && !view.answer && !message.thinking
-  const [actionsOpen, setActionsOpen] = useState(false)
-  const longPress = useLongPress(() => setActionsOpen(true))
-
-  const copyText = async () => {
-    if (!copyText_) {
-      return
-    }
-    try {
-      await navigator.clipboard.writeText(copyText_)
-      showToast({ key: 'copied' })
-    } catch {
-      showToast({ key: 'copyFailed', type: 'error' })
-    }
-  }
-  const messageActions: MessageAction[] = [
-    ...(copyText_
-      ? [{ key: 'copy', label: t('copyMessage'), onSelect: () => void copyText() }]
-      : []),
-    ...(responseText
-      ? [
-          {
-            key: 'read',
-            label: t('ttsPlay'),
-            onSelect: () =>
-              toggleReadAloud(message.id, responseText, (error) =>
-                showToast(describeReadAloudError(error))
-              ),
-          },
-        ]
-      : []),
-    {
-      key: 'regenerate',
-      label: t('regenerate'),
-      onSelect: () => {
-        stopReadAloud()
-        regenerateReply(sessionId, message.id)
-      },
-    },
-  ]
   const summaryEntry = `${message.id}-summary`
   return (
-    <div
-      className={styles.message}
-      data-message-id={message.id}
-      {...longPress}
-      onClickCapture={(event) => {
-        if (longPress.consumeClick()) {
-          event.preventDefault()
-          event.stopPropagation()
-        }
-      }}
-    >
+    <div className={styles.message} data-message-id={message.id}>
       {refused ? null : (
         <ReplyArea
           message={message}
@@ -227,9 +175,6 @@ export const AssistantMessage = memo(function AssistantMessage({
           ) : null}
         </div>
       )}
-      {actionsOpen ? (
-        <MessageActionSheet actions={messageActions} onClose={() => setActionsOpen(false)} />
-      ) : null}
     </div>
   )
 })
