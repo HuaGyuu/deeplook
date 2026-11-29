@@ -1404,3 +1404,42 @@
   color: var(--dsw-alias-label-tertiary, #8b98ad);
   font-size: 11px;
 }
+
+
+/* 外观 / 语音：滑杆设置行 */
+.readingBlock {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--dsw-alias-border-l2, rgba(120, 150, 200, 0.18));
+  background: var(--dsw-alias-bg-l1, rgba(247, 249, 253, 0.7));
+}
+
+.readingRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: 13px;
+}
+
+.readingLabel {
+  color: var(--dsw-alias-label-primary, #1d2430);
+  font-weight: 500;
+}
+
+.readingValue {
+  color: var(--dsw-alias-brand-text, #4d6bfe);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.readingSlider {
+  width: 100%;
+  margin: 2px 0 14px;
+  accent-color: var(--dsw-alias-brand-primary, #4d6bfe);
+}
+
+.readingSlider:last-of-type {
+  margin-bottom: 8px;
+}

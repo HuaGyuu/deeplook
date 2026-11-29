@@ -5,6 +5,7 @@ import { newChat } from '../../services/chat/store.js'
 import { IconButton } from '../base/IconButton.js'
 import { openMobileSider } from '../sider/mobileSiderState.js'
 import { CompressButton } from './CompressButton.js'
+import { ExportChatImage } from './ExportChatImage.js'
 import { openVoiceCall } from '../voiceCall/voiceCallState.js'
 import styles from './MobileHeader.module.css'
 
@@ -41,6 +42,7 @@ export const MobileHeader = ({ title, session }: { title?: string; session?: Ses
               aria-label={t('voiceCallEntry')}
               onClick={openVoiceCall}
             />
+            {session ? <ExportChatImage disabled={false} /> : null}
             {session ? <CompressButton session={session} size="xl" /> : null}
             <IconButton
               size="xl"

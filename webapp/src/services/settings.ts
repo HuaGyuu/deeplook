@@ -47,6 +47,14 @@ type Settings = {
   chatBackgroundOffsetX: number
   /** 背景垂直偏移（%，相对容器高度） */
   chatBackgroundOffsetY: number
+  /** 阅读字号缩放（0.85-1.35），只作用于消息正文 */
+  fontScale: number
+  /** 阅读行距缩放（0.9-1.6），只作用于消息正文 */
+  lineScale: number
+  /** 新回复自动朗读 */
+  autoReadAloud: boolean
+  /** 朗读语速（0.75-1.5） */
+  ttsSpeed: number
 }
 
 const KEYS = {
@@ -68,6 +76,10 @@ const KEYS = {
   chatBackgroundScale: 'chat-demo:chat-bg-scale',
   chatBackgroundOffsetX: 'chat-demo:chat-bg-offset-x',
   chatBackgroundOffsetY: 'chat-demo:chat-bg-offset-y',
+  fontScale: 'chat-demo:font-scale',
+  lineScale: 'chat-demo:line-scale',
+  autoReadAloud: 'chat-demo:auto-read-aloud',
+  ttsSpeed: 'chat-demo:tts-speed',
 } as const
 
 const read = (key: string) => {
@@ -167,6 +179,10 @@ export const useSettings = create<Settings>(() => ({
   chatBackgroundScale: readNumber(KEYS.chatBackgroundScale, 100, 100, 300),
   chatBackgroundOffsetX: readNumber(KEYS.chatBackgroundOffsetX, 0, -100, 100),
   chatBackgroundOffsetY: readNumber(KEYS.chatBackgroundOffsetY, 0, -100, 100),
+  fontScale: readNumber(KEYS.fontScale, 1, 0.85, 1.35),
+  lineScale: readNumber(KEYS.lineScale, 1, 0.9, 1.6),
+  autoReadAloud: read(KEYS.autoReadAloud) === 'true',
+  ttsSpeed: readNumber(KEYS.ttsSpeed, 1, 0.75, 1.5),
 }))
 
 export const setLocale = (locale: Locale) => {
@@ -271,3 +287,32 @@ export const setChatBackgroundAdjust = (value: {
   useSettings.setState(next)
 }
 
+
+/** 阅读排版：字号与行距只影响消息正文，不动界面控件尺寸 */
+export const setReadingAdjust = (value: { fontScale?: number; lineScale?: number }) => {
+  const clamp = (input: number, min: number, max: number) =>
+    Math.round(Math.min(max, Math.max(min, input)) * 100) / 100
+  const next: Partial<{ fontScale: number; lineScale: number }> = {}
+  if (value.fontScale !== undefined) {
+    next.fontScale = clamp(value.fontScale, 0.85, 1.35)
+    write(KEYS.fontScale, String(next.fontScale))
+  }
+  if (value.lineScale !== undefined) {
+    next.lineScale = clamp(value.lineScale, 0.9, 1.6)
+    write(KEYS.lineScale, String(next.lineScale))
+  }
+  if (Object.keys(next).length > 0) {
+    useSettings.setState(next)
+  }
+}
+
+export const setAutoReadAloud = (autoReadAloud: boolean) => {
+  write(KEYS.autoReadAloud, String(autoReadAloud))
+  useSettings.setState({ autoReadAloud })
+}
+
+export const setTtsSpeed = (ttsSpeed: number) => {
+  const clamped = Math.min(1.5, Math.max(0.75, ttsSpeed))
+  write(KEYS.ttsSpeed, String(clamped))
+  useSettings.setState({ ttsSpeed: clamped })
+}

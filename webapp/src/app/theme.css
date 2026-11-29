@@ -6,6 +6,10 @@
 }
 
 body {
+  /* 阅读排版缩放：字号与行距，只作用于消息正文 */
+  --ds-reading-font-scale: 1;
+  --ds-reading-line-scale: 1;
+
   --ds-control-height-xl: 44px;
   --ds-control-height-l: 40px;
   --ds-control-height-m: 36px;

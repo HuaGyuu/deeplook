@@ -1,0 +1,134 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.hint {
+  margin: 24px 0;
+  color: var(--dsw-alias-label-tertiary, #8b98ad);
+  font-size: 13px;
+  text-align: center;
+}
+
+.summary {
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--dsw-alias-border-l2, rgba(120, 150, 200, 0.18));
+  background: var(--dsw-alias-bg-l1, rgba(247, 249, 253, 0.7));
+}
+
+.summaryRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0;
+  font-size: 13px;
+}
+
+.summaryLabel {
+  color: var(--dsw-alias-label-secondary, #6b7892);
+}
+
+.summaryValue {
+  color: var(--dsw-alias-label-primary, #1d2430);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.costRow {
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid var(--dsw-alias-border-l2, rgba(120, 150, 200, 0.14));
+
+  .summaryValue {
+    color: var(--dsw-alias-brand-text, #4d6bfe);
+    font-size: 15px;
+  }
+}
+
+.sectionTitle {
+  margin-top: 4px;
+  color: var(--dsw-alias-label-primary, #1d2430);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.days {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dayRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+}
+
+.dayLabel {
+  flex-shrink: 0;
+  width: 82px;
+  color: var(--dsw-alias-label-tertiary, #8b98ad);
+  font-variant-numeric: tabular-nums;
+}
+
+.barTrack {
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--dsw-alias-bg-l2, rgba(120, 150, 200, 0.14));
+  overflow: hidden;
+}
+
+.barFill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #6f8cff, #4d6bfe);
+}
+
+.dayValue {
+  flex-shrink: 0;
+  min-width: 62px;
+  color: var(--dsw-alias-label-secondary, #6b7892);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.sessions {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sessionRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 2px;
+  border-bottom: 1px solid var(--dsw-alias-border-l2, rgba(120, 150, 200, 0.1));
+  font-size: 13px;
+}
+
+.sessionTitle {
+  overflow: hidden;
+  color: var(--dsw-alias-label-primary, #1d2430);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sessionValue {
+  flex-shrink: 0;
+  color: var(--dsw-alias-label-secondary, #6b7892);
+  font-variant-numeric: tabular-nums;
+}
+
+.note {
+  margin: 2px 0 0;
+  color: var(--dsw-alias-label-tertiary, #8b98ad);
+  font-size: 12px;
+  line-height: 18px;
+}

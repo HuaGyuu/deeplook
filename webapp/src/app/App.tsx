@@ -24,6 +24,7 @@ import { closeSettings, ensureApiKey, handleSettingsBack, useSettingsDialog } fr
 import { SettingsDialog } from '../components/settings/SettingsDialog.js'
 import { Toast } from '../components/base/Toast.js'
 import { FirstRunNotice } from '../components/privacy/FirstRunNotice.js'
+import { AutoReadAloud } from '../components/messages/AutoReadAloud.js'
 import { showToast } from '../components/base/toastState.js'
 import { onUploadNotice } from '../services/attachments.js'
 import { Button } from '../components/base/Button.js'
@@ -45,6 +46,8 @@ export const App = () => {
   const chatBackgroundScale = useSettings((state) => state.chatBackgroundScale)
   const chatBackgroundOffsetX = useSettings((state) => state.chatBackgroundOffsetX)
   const chatBackgroundOffsetY = useSettings((state) => state.chatBackgroundOffsetY)
+  const fontScale = useSettings((state) => state.fontScale)
+  const lineScale = useSettings((state) => state.lineScale)
   // 移动端侧边栏以独立抽屉管理开合状态
   const siderCollapsed = useSettings((state) => state.siderCollapsed) && !isMobile
   const ready = useChatStore((state) => state.ready)
@@ -83,6 +86,15 @@ export const App = () => {
       root.style.removeProperty('--chat-surface')
     }
   }, [chatBackground, chatBackgroundScrim])
+
+  // 阅读排版：字号与行距缩放写进 CSS 变量，只影响消息正文
+  useEffect(() => {
+    // 必须写在 body 上：body 规则里也声明了这两个变量的默认值，
+    // 写在 html 上会被 body 自身的声明覆盖，子元素拿到的还是默认值。
+    const target = document.body
+    target.style.setProperty('--ds-reading-font-scale', String(fontScale))
+    target.style.setProperty('--ds-reading-line-scale', String(lineScale))
+  }, [fontScale, lineScale])
 
   // 文件数、存储空间达到上限时，附件上只显示「上传失败」，原因用 toast 说明
   useEffect(() => onUploadNotice(showToast), [])
@@ -212,6 +224,7 @@ export const App = () => {
       <VoiceCall />
       <GlobalSearch />
       <SettingsDialog />
+      <AutoReadAloud />
       <FirstRunNotice />
       <Toast />
     </>

@@ -24,6 +24,7 @@ import {
 import { useIsMobile } from '../../app/viewport.js'
 import { APP_VERSION } from '../../services/appVersion.js'
 import { UpdateChecker } from './UpdateChecker.js'
+import { UsageStats } from './UsageStats.js'
 import { LOGO_DATA_URL } from '../../assets/logoData.js'
 import { WECHAT_QR_DATA_URL } from '../../assets/wechatQrData.js'
 import { openExternalUrl } from '../../services/externalLink.js'
@@ -45,7 +46,10 @@ import {
   setChatBackgroundAdjust,
   setLocale,
   setLocation,
+  setAutoReadAloud,
+  setReadingAdjust,
   setThemePreference,
+  setTtsSpeed,
   setTtsVoice,
   useSettings,
   type ThemePreference,
@@ -71,6 +75,7 @@ type SettingsPage =
   | 'location'
   | 'account'
   | 'data'
+  | 'usage'
   | 'about'
 
 const pageTitles: Record<Exclude<SettingsPage, 'root'>, TranslationKey> = {
@@ -82,6 +87,7 @@ const pageTitles: Record<Exclude<SettingsPage, 'root'>, TranslationKey> = {
   location: 'settingsLocation',
   account: 'accountManagement',
   data: 'dataManagement',
+  usage: 'usageStats',
   about: 'aboutApp',
 }
 
@@ -165,6 +171,7 @@ const SettingsPageView = () => {
         {page === 'voice' ? <TtsVoiceSetting /> : null}
         {page === 'location' ? <LocationSetting /> : null}
         {page === 'account' ? <AccountSettings /> : null}
+        {page === 'usage' ? <UsageStats /> : null}
         {page === 'about' ? <AboutApp /> : null}
         {page === 'data' ? (
           <>
@@ -297,6 +304,12 @@ const SettingsRoot = ({ onNavigate }: { onNavigate: (page: SettingsPage) => void
           icon: <IconDataOutline16 />,
           label: t('dataManagement'),
           value: settings.apiKey ? t('apiKeyStatusSet') : t('apiKeyStatusUnset'),
+        },
+        {
+          page: 'usage',
+          icon: <IconDataOutline16 />,
+          label: t('usageStats'),
+          value: '',
         },
       ],
     },
@@ -1485,22 +1498,58 @@ const LocaleSetting = () => {
 const TtsVoiceSetting = () => {
   const t = useTranslate()
   const ttsVoice = useSettings((state) => state.ttsVoice)
+  const ttsSpeed = useSettings((state) => state.ttsSpeed)
+  const autoReadAloud = useSettings((state) => state.autoReadAloud)
   return (
-    <SettingCell
-      label={t('settingsTtsVoice')}
-      status={null}
-      action={
-        <Select
-          ariaLabel={t('settingsTtsVoice')}
-          value={ttsVoice}
-          options={[
-            { value: 'stella', label: t('settingsTtsVoiceStella') },
-            { value: 'tide', label: t('settingsTtsVoiceTide') },
-          ]}
-          onChange={setTtsVoice}
+    <div className={styles.subpage}>
+      <SettingCell
+        label={t('settingsTtsVoice')}
+        status={null}
+        action={
+          <Select
+            ariaLabel={t('settingsTtsVoice')}
+            value={ttsVoice}
+            options={[
+              { value: 'stella', label: t('settingsTtsVoiceStella') },
+              { value: 'tide', label: t('settingsTtsVoiceTide') },
+            ]}
+            onChange={setTtsVoice}
+          />
+        }
+      />
+      <div className={styles.readingBlock}>
+        <div className={styles.readingRow}>
+          <span className={styles.readingLabel}>{t('ttsSpeedLabel')}</span>
+          <span className={styles.readingValue}>{ttsSpeed.toFixed(2)}×</span>
+        </div>
+        <input
+          className={styles.readingSlider}
+          type="range"
+          min={75}
+          max={150}
+          step={5}
+          value={Math.round(ttsSpeed * 100)}
+          aria-label={t('ttsSpeedLabel')}
+          onChange={(event) => setTtsSpeed(Number(event.target.value) / 100)}
         />
-      }
-    />
+        <p className={styles.subpageHint}>{t('ttsSpeedHint')}</p>
+      </div>
+      <SettingCell
+        label={t('autoReadAloudLabel')}
+        description={t('autoReadAloudHint')}
+        status={null}
+        action={
+          <Button
+            variant={autoReadAloud ? 'primary' : 'outlined'}
+            size="m"
+            className={styles.cellButton}
+            onClick={() => setAutoReadAloud(!autoReadAloud)}
+          >
+            {autoReadAloud ? t('enabled') : t('disabled')}
+          </Button>
+        }
+      />
+    </div>
   )
 }
 
@@ -1557,6 +1606,8 @@ const themeOptions: { value: ThemePreference; label: TranslationKey; icon: React
 const ThemeSetting = () => {
   const t = useTranslate()
   const themePreference = useSettings((state) => state.themePreference)
+  const fontScale = useSettings((state) => state.fontScale)
+  const lineScale = useSettings((state) => state.lineScale)
   const label = t('avatarMenuSettingsDialogThemeItemLabel')
   return (
     <div className={styles.theme}>
@@ -1578,6 +1629,38 @@ const ThemeSetting = () => {
             {t(option.label)}
           </button>
         ))}
+      </div>
+
+      <div className={styles.readingBlock}>
+        <div className={styles.readingRow}>
+          <span className={styles.readingLabel}>{t('readingFontSize')}</span>
+          <span className={styles.readingValue}>{Math.round(fontScale * 100)}%</span>
+        </div>
+        <input
+          className={styles.readingSlider}
+          type="range"
+          min={85}
+          max={135}
+          step={5}
+          value={Math.round(fontScale * 100)}
+          aria-label={t('readingFontSize')}
+          onChange={(event) => setReadingAdjust({ fontScale: Number(event.target.value) / 100 })}
+        />
+        <div className={styles.readingRow}>
+          <span className={styles.readingLabel}>{t('readingLineHeight')}</span>
+          <span className={styles.readingValue}>{Math.round(lineScale * 100)}%</span>
+        </div>
+        <input
+          className={styles.readingSlider}
+          type="range"
+          min={90}
+          max={160}
+          step={5}
+          value={Math.round(lineScale * 100)}
+          aria-label={t('readingLineHeight')}
+          onChange={(event) => setReadingAdjust({ lineScale: Number(event.target.value) / 100 })}
+        />
+        <p className={styles.subpageHint}>{t('readingHint')}</p>
       </div>
     </div>
   )

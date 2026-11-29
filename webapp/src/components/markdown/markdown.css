@@ -378,3 +378,35 @@
   color: var(--dsw-alias-label-secondary);
   font-size: 14px;
 }
+
+
+/* 阅读排版：字号 / 行距缩放（设置 → 外观）。只改正文，不动界面控件 */
+.ds-markdown {
+  font-size: calc(16px * var(--ds-reading-font-scale, 1));
+  line-height: calc(28px * var(--ds-reading-line-scale, 1));
+}
+
+.ds-markdown {
+  h1 {
+    font-size: calc(24px * var(--ds-reading-font-scale, 1));
+    line-height: calc(34px * var(--ds-reading-line-scale, 1));
+  }
+  h2 {
+    font-size: calc(22px * var(--ds-reading-font-scale, 1));
+    line-height: calc(32px * var(--ds-reading-line-scale, 1));
+  }
+  h3 {
+    font-size: calc(20px * var(--ds-reading-font-scale, 1));
+    line-height: calc(30px * var(--ds-reading-line-scale, 1));
+  }
+  h4 {
+    font-size: calc(16px * var(--ds-reading-font-scale, 1));
+    line-height: calc(28px * var(--ds-reading-line-scale, 1));
+  }
+}
+
+/* 表格与代码随正文字号一起缩放，避免大字号下表格挤成一团 */
+.ds-markdown table {
+  font-size: calc(15px * var(--ds-reading-font-scale, 1));
+  line-height: calc(25px * var(--ds-reading-line-scale, 1));
+}

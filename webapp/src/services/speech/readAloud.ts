@@ -85,11 +85,11 @@ export const toggleReadAloud = (
   current = { controller, player }
   useReadAloud.setState({ messageId, status: 'loading' })
   // 音色在开始朗读时读取，设置中切换后下一次朗读生效
-  const { apiKey, ttsVoice } = useSettings.getState()
+  const { apiKey, ttsVoice, ttsSpeed } = useSettings.getState()
 
   void (async () => {
     try {
-      const stream = await synthesize(apiKey ?? '', text, ttsVoice, controller.signal)
+      const stream = await synthesize(apiKey ?? '', text, ttsVoice, controller.signal, ttsSpeed)
       const reader = stream.getReader()
       controller.signal.addEventListener('abort', () => void reader.cancel().catch(() => {}))
       for (;;) {
