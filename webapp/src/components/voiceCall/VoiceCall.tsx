@@ -6,6 +6,7 @@ import { getDraft, setDraftText } from '../../services/chat/drafts.js'
 import { sendMessage, useChatStore } from '../../services/chat/store.js'
 import type { Session } from '../../services/chat/types.js'
 import { splitChatModeText } from '../../services/chat/chatMode.js'
+import { getVisibleMessages } from '../../services/chat/branches.js'
 import { canRecord, requestNativeMicrophonePermission } from '../../services/speech/micPermission.js'
 import { startRecording, type Recording } from '../../services/speech/recorder.js'
 import {
@@ -51,7 +52,8 @@ const formatDuration = (seconds: number) => {
 const cleanText = (text: string) => text.replace(/\*\*/g, '').replace(/^#+\s*/gm, '')
 
 const collectTranscript = (session: Session | undefined) =>
-  (session?.messages ?? []).flatMap((message) => {
+  // 只取当前选中分支：编辑/重新生成会留下其他分支，不能一起显示
+  (session ? getVisibleMessages(session) : []).flatMap((message) => {
     const raw =
       message.role === 'user'
         ? message.content.trim()

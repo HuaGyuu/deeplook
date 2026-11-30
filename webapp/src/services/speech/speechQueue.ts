@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { synthesize, TTS_SAMPLE_RATE } from '../api/speech.js'
 import { useSettings } from '../settings.js'
 import { createPcmPlayer } from './pcmPlayer.js'
+import { stripChatModeDelimiters } from '../chat/chatMode.js'
 
 /**
  * 语音通话用的朗读队列：把回复按句推入，按顺序合成并播放。
@@ -89,10 +90,15 @@ const pump = async (state: Session) => {
       if (!text) {
         continue
       }
-      await speakSegment(state, text)
+      try {
+        await speakSegment(state, text)
+      } catch {
+        // 单段失败（如该段无有效内容）只跳过这一段，后面的句子照常朗读
+        if (state.controller.signal.aborted) {
+          break
+        }
+      }
     }
-  } catch {
-    // 合成或播放失败时停止本轮朗读，不阻塞后续输入
   } finally {
     state.running = false
     if (session === state) {
@@ -101,14 +107,17 @@ const pump = async (state: Session) => {
   }
 }
 
-/** 推入一句待朗读的文字（标点交给 TTS 过滤） */
+/**
+ * 推入一句待朗读的文字（标点交给 TTS 过滤）。
+ * 聊天模式的分隔符可能被换行切成单独一段，这里先剔除，避免合成空文本失败。
+ */
 export const enqueueSpeech = (text: string) => {
-  const trimmed = text.trim()
-  if (!trimmed || speechMuted) {
+  const cleaned = stripChatModeDelimiters(text).trim()
+  if (!cleaned || speechMuted) {
     return
   }
   const state = ensureSession()
-  state.queue.push(trimmed)
+  state.queue.push(cleaned)
   void pump(state)
 }
 
