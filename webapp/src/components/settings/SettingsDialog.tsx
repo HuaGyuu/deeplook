@@ -46,6 +46,7 @@ import {
   setChatBackground,
   setChatBackgroundAdjust,
   setChatModeAvatar,
+  setChatModeShowUsage,
   setLocale,
   setLocation,
   setReadingAdjust,
@@ -274,6 +275,7 @@ const ChatModeSettings = () => {
   const t = useTranslate()
   const userAvatar = useSettings((state) => state.chatModeUserAvatar)
   const aiAvatar = useSettings((state) => state.chatModeAiAvatar)
+  const showUsage = useSettings((state) => state.chatModeShowUsage)
   const account = useAccount()
   const userInputRef = useRef<HTMLInputElement>(null)
   const aiInputRef = useRef<HTMLInputElement>(null)
@@ -350,6 +352,21 @@ const ChatModeSettings = () => {
         />
       </div>
       <p className={styles.subpageHint}>{t('chatModeAvatarPriorityHint')}</p>
+      <SettingCell
+        label={t('chatModeShowUsageLabel')}
+        description={t('chatModeShowUsageHint')}
+        status={null}
+        action={
+          <Button
+            variant={showUsage ? 'primary' : 'outlined'}
+            size="m"
+            className={styles.cellButton}
+            onClick={() => setChatModeShowUsage(!showUsage)}
+          >
+            {showUsage ? t('enabled') : t('disabled')}
+          </Button>
+        }
+      />
     </div>
   )
 }

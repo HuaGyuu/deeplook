@@ -19,6 +19,7 @@ import { ReplyArea } from './ReplyArea.js'
 import { TokenUsage } from './TokenUsage.js'
 import { useReplyView } from './useReplyView.js'
 import { splitChatModeText, useChatAvatars } from '../../services/chat/chatMode.js'
+import { useSettings } from '../../services/settings.js'
 import {
   BranchSwitcher,
   type MessageVersions,
@@ -50,6 +51,8 @@ export const AssistantMessage = memo(function AssistantMessage({
 }) {
   const t = useTranslate()
   const { aiAvatar } = useChatAvatars()
+  // 聊天模式下可在设置里关掉 token 用量
+  const showChatUsage = useSettings((state) => state.chatModeShowUsage)
   const view = useReplyView(message, streaming)
   const panelEntry = useSearchPanel((state) => state.entry)
   const notice = streaming ? null : describeReply(message)
@@ -185,7 +188,7 @@ export const AssistantMessage = memo(function AssistantMessage({
               }}
             />
           </div>
-          <TokenUsage usage={message.usage} />
+          {chatMode && !showChatUsage ? null : <TokenUsage usage={message.usage} />}
           {isLast && canContinueReply(message) ? (
             <Button
               variant="outlined"

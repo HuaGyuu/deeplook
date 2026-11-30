@@ -61,6 +61,8 @@ type Settings = {
   chatModeUserAvatar: string
   /** 聊天模式下 AI 头像（data URL）；空串用应用图标 */
   chatModeAiAvatar: string
+  /** 聊天模式下是否显示 token 用量 */
+  chatModeShowUsage: boolean
 }
 
 const KEYS = {
@@ -89,6 +91,7 @@ const KEYS = {
   chatModeEnabled: 'chat-demo:chat-mode-enabled',
   chatModeUserAvatar: 'chat-demo:chat-mode-user-avatar',
   chatModeAiAvatar: 'chat-demo:chat-mode-ai-avatar',
+  chatModeShowUsage: 'chat-demo:chat-mode-show-usage',
 } as const
 
 const read = (key: string) => {
@@ -195,6 +198,8 @@ export const useSettings = create<Settings>(() => ({
   chatModeEnabled: read(KEYS.chatModeEnabled) === 'true',
   chatModeUserAvatar: read(KEYS.chatModeUserAvatar) ?? '',
   chatModeAiAvatar: read(KEYS.chatModeAiAvatar) ?? '',
+  // 默认显示，只有明确关过才隐藏
+  chatModeShowUsage: read(KEYS.chatModeShowUsage) !== 'false',
 }))
 
 export const setLocale = (locale: Locale) => {
@@ -349,4 +354,10 @@ export const setChatModeAvatar = (value: { user?: string; ai?: string }) => {
     next.chatModeAiAvatar = value.ai
   }
   useSettings.setState(next)
+}
+
+/** 聊天模式下是否显示 token 用量 */
+export const setChatModeShowUsage = (chatModeShowUsage: boolean) => {
+  write(KEYS.chatModeShowUsage, String(chatModeShowUsage))
+  useSettings.setState({ chatModeShowUsage })
 }
