@@ -185,7 +185,7 @@ export const AssistantMessage = memo(function AssistantMessage({
               }}
             />
           </div>
-          {chatMode ? null : <TokenUsage usage={message.usage} />}
+          <TokenUsage usage={message.usage} />
           {isLast && canContinueReply(message) ? (
             <Button
               variant="outlined"
