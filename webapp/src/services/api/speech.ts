@@ -1,4 +1,5 @@
 import { useAccount } from '../account.js'
+import { stripChatModeDelimiters } from '../chat/chatMode.js'
 import { ApiError, API_ORIGIN, request } from './client.js'
 
 /**
@@ -66,11 +67,16 @@ export const synthesize = async (
   signal: AbortSignal,
   speed = 1
 ): Promise<ReadableStream<Uint8Array>> => {
+  // 聊天模式的分隔符只是给界面拆分气泡用的，绝不能念出来
+  const speechText = stripChatModeDelimiters(text)
+  if (!speechText.trim()) {
+    throw new ApiError('protocol', 'empty speech text')
+  }
   const response = await request(`${TOOLS_BASE_URL}/tts`, {
     method: 'POST',
     headers: { ...speechHeaders(apiKey), 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      text,
+      text: speechText,
       voice_id: voice,
       format: 'pcm',
       filter_markdown: true,

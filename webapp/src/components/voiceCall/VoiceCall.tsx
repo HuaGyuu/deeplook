@@ -5,6 +5,7 @@ import { transcribe } from '../../services/api/speech.js'
 import { getDraft, setDraftText } from '../../services/chat/drafts.js'
 import { sendMessage, useChatStore } from '../../services/chat/store.js'
 import type { Session } from '../../services/chat/types.js'
+import { splitChatModeText } from '../../services/chat/chatMode.js'
 import { canRecord, requestNativeMicrophonePermission } from '../../services/speech/micPermission.js'
 import { startRecording, type Recording } from '../../services/speech/recorder.js'
 import {
@@ -50,19 +51,24 @@ const formatDuration = (seconds: number) => {
 const cleanText = (text: string) => text.replace(/\*\*/g, '').replace(/^#+\s*/gm, '')
 
 const collectTranscript = (session: Session | undefined) =>
-  (session?.messages ?? [])
-    .map((message) => {
-      if (message.role === 'user') {
-        return { id: message.id, role: message.role, text: cleanText(message.content.trim()) }
-      }
-      const text = message.blocks
-        .filter((block) => block.type === 'text')
-        .map((block) => block.text)
-        .join('')
-        .trim()
-      return { id: message.id, role: message.role, text: cleanText(text) }
-    })
-    .filter((item) => item.text.length > 0)
+  (session?.messages ?? []).flatMap((message) => {
+    const raw =
+      message.role === 'user'
+        ? message.content.trim()
+        : message.blocks
+            .filter((block) => block.type === 'text')
+            .map((block) => block.text)
+            .join('')
+            .trim()
+    if (!raw) {
+      return []
+    }
+    // 聊天模式的回复带分隔符：拆成多条气泡，和聊天页保持一致，且不显示分隔符本身
+    return splitChatModeText(raw)
+      .map((part) => cleanText(part).trim())
+      .filter((part) => part.length > 0)
+      .map((text, index) => ({ id: `${message.id}-${index}`, role: message.role, text }))
+  })
 
 /**
  * 语音通话：按住说话 → 转写 → 走正常发送流程（消息真实写入当前会话），

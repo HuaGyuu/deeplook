@@ -29,6 +29,17 @@ export const splitChatModeText = (text: string, streaming = false): string[] => 
   return parts
 }
 
+/**
+ * 去掉正文里的聊天模式分隔符，用于朗读、语音通话记录等「不该看到/听到分隔符」的场景。
+ * 分隔符换成逗号级别的停顿，让朗读语气更自然。
+ */
+export const stripChatModeDelimiters = (text: string): string =>
+  text
+    .split(CHAT_MODE_DELIMITER)
+    .map((part) => part.replace(/^\s+|\s+$/g, ''))
+    .filter((part) => part.length > 0)
+    .join('，')
+
 /** 聊天模式下用户头像：自定义优先，其次登录头像，最后应用图标 */
 export const getChatModeUserAvatar = (): string => {
   const custom = useSettings.getState().chatModeUserAvatar
