@@ -183,6 +183,7 @@ export const MessageList = ({
                   busy={streaming}
                   versions={versions.get(message.id) ?? EMPTY_VERSIONS}
                   onSelectVersion={selectVersion}
+                  chatMode={!!session.chatMode}
                 />
               ) : (
                 <AssistantMessage
@@ -194,6 +195,7 @@ export const MessageList = ({
                   busy={streaming}
                   versions={versions.get(message.id) ?? EMPTY_VERSIONS}
                   onSelectVersion={selectVersion}
+                  chatMode={!!session.chatMode}
                 />
               )
             )}

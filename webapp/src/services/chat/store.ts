@@ -6,6 +6,7 @@ import { extractFileIds, getFileErrorCode, isRetryableApiError } from '../api/er
 import { cancelUpload, describeUploadError, uploadAttachment, useUploads } from '../attachments.js'
 import { useSettings } from '../settings.js'
 import { getSelectedPersona, getSelectedUserPersona, selectPersona } from '../personas.js'
+import { CHAT_MODE_DELIMITER } from './chatMode.js'
 import { getConnection, PROTOCOL_ANTHROPIC } from '../providers.js'
 import { appendBranch, getVisibleMessages, normalizeSession, selectVersion } from './branches.js'
 import * as db from './db.js'
@@ -43,7 +44,8 @@ const buildSystemPrompt = (
   personaName?: string | null,
   personaContent?: string | null,
   userPersonaName?: string | null,
-  userPersonaContent?: string | null
+  userPersonaContent?: string | null,
+  chatMode?: boolean
 ): string => {
   const parts: string[] = []
   const content = personaContent?.trim() ?? ''
@@ -58,6 +60,17 @@ const buildSystemPrompt = (
   }
   if (summary?.trim()) {
     parts.push(`以下是此前对话的压缩摘要，请把它视为已经发生的上下文并继续对话：\n${summary.trim()}`)
+  }
+  if (chatMode) {
+    parts.push(
+      [
+        '你现在在和用户进行「即时聊天」，像微信聊天那样一条一条地发消息：',
+        '- 把一次回复拆成 1 到 4 条短消息（最多不超过 6 条），每条一般不超过 30 个字，能更短就更好；',
+        `- 相邻两条消息之间，单独输出一行 ${CHAT_MODE_DELIMITER}（三个百分号）作为分隔，前后不要再加别的字符；`,
+        '- 像真人聊天那样口语化、自然，不要长篇大论；',
+        '- 不要使用 Markdown 语法（不要标题、列表、加粗、代码块、表格等），就是纯文本。',
+      ].join('\n')
+    )
   }
   return parts.join('\n')
 }
@@ -516,6 +529,8 @@ export const createCompressedSession = (title: string, summary: string): string 
   const now = Date.now()
   const persona = getSelectedPersona()
   const userPersona = persona ? getSelectedUserPersona() : null
+  // 压缩出的新会话沿用当前会话的聊天模式；没有当前会话时回落到设置
+  const currentSession = get().activeId ? getSession(get().activeId!) : undefined
   const session: Session = {
     id: createId(),
     title: title.trim() || '压缩对话',
@@ -528,6 +543,7 @@ export const createCompressedSession = (title: string, summary: string): string 
     personaContent: persona?.content ?? null,
     userPersonaName: userPersona?.name ?? null,
     userPersonaContent: userPersona?.content ?? null,
+    chatMode: currentSession?.chatMode ?? useSettings.getState().chatModeEnabled,
   }
   touchSession(session.id)
   set((state) => ({
@@ -677,6 +693,7 @@ export const sendMessage = (targetSessionId: string | null) => {
       personaContent: persona?.content ?? null,
       userPersonaName: userPersona?.name ?? null,
       userPersonaContent: userPersona?.content ?? null,
+      chatMode: useSettings.getState().chatModeEnabled,
     }
     sessionId = session.id
     touchSession(session.id)
@@ -1118,7 +1135,8 @@ const streamReply = async (sessionId: string, initial: AssistantMessage, request
           activeSession?.personaName,
           activeSession?.personaContent,
           activeSession?.userPersonaName,
-          activeSession?.userPersonaContent
+          activeSession?.userPersonaContent,
+          activeSession?.chatMode
         )
         const systemField = system ? { system } : {}
         const events = streamMessage(

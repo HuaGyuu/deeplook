@@ -116,3 +116,55 @@
   }
 }
 
+
+/* 聊天模式：头像 + 气泡 */
+.chatRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  padding-top: 6px;
+}
+
+.chatRowUser {
+  flex-direction: row-reverse;
+}
+
+.chatCol {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  max-width: calc(100% - 52px);
+  min-width: 0;
+}
+
+.chatAvatar {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  background-color: var(--dsw-alias-bg-layer-2);
+}
+
+.chatBubble {
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 10px 14px;
+  border-radius: 16px;
+  border-top-right-radius: 4px;
+  font-size: calc(15px * var(--ds-reading-font-scale, 1));
+  line-height: calc(22px * var(--ds-reading-line-scale, 1));
+  color: var(--dsw-alias-label-primary);
+  background-color: var(--dsw-alias-button-ghost-active-fill, #d5e3ff);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.chatActions {
+  margin-top: 4px;
+}
+
+.bottomHidden {
+  display: none;
+}

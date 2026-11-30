@@ -18,6 +18,7 @@ import { CopyButton } from './CopyButton.js'
 import { ReplyArea } from './ReplyArea.js'
 import { TokenUsage } from './TokenUsage.js'
 import { useReplyView } from './useReplyView.js'
+import { splitChatModeText, useChatAvatars } from '../../services/chat/chatMode.js'
 import {
   BranchSwitcher,
   type MessageVersions,
@@ -35,6 +36,7 @@ export const AssistantMessage = memo(function AssistantMessage({
   busy,
   versions,
   onSelectVersion,
+  chatMode = false,
 }: {
   sessionId: string
   message: AssistantMessageType
@@ -43,8 +45,11 @@ export const AssistantMessage = memo(function AssistantMessage({
   busy: boolean
   versions: MessageVersions
   onSelectVersion: SelectMessageVersion
+  /** 聊天模式：按分隔符拆成多条气泡，左对齐带头像 */
+  chatMode?: boolean
 }) {
   const t = useTranslate()
+  const { aiAvatar } = useChatAvatars()
   const view = useReplyView(message, streaming)
   const panelEntry = useSearchPanel((state) => state.entry)
   const notice = streaming ? null : describeReply(message)
@@ -57,9 +62,13 @@ export const AssistantMessage = memo(function AssistantMessage({
   const copyText_ = responseText || notice?.text
   const waiting = streaming && view.steps.length === 0 && !view.answer && !message.thinking
   const summaryEntry = `${message.id}-summary`
+  // 聊天模式：把正文按分隔符拆成多条；流式时尾部不完整的分隔符先藏起来
+  const chatBubbles = chatMode
+    ? splitChatModeText(answer?.text ?? '', streaming)
+    : []
   return (
     <div className={styles.message} data-message-id={message.id}>
-      {refused ? null : (
+      {refused || chatMode ? null : (
         <ReplyArea
           message={message}
           view={view}
@@ -67,7 +76,14 @@ export const AssistantMessage = memo(function AssistantMessage({
           hasResponse={!!responseText}
         />
       )}
-      {answer ? (
+      {chatMode ? (
+        chatBubbles.map((bubble, index) => (
+          <div key={`${message.id}-${index}`} className={styles.chatRowAi}>
+            <img className={styles.chatAvatar} src={aiAvatar} alt="" />
+            <div className={styles.chatBubble}>{bubble}</div>
+          </div>
+        ))
+      ) : answer ? (
         <Markdown
           className="ds-assistant-message-main-content"
           content={answer.markdown}
@@ -77,7 +93,18 @@ export const AssistantMessage = memo(function AssistantMessage({
           sources={view.sources}
         />
       ) : null}
-      {waiting ? (
+      {waiting && chatMode ? (
+        <div className={styles.chatRowAi}>
+          <img className={styles.chatAvatar} src={aiAvatar} alt="" />
+          <div className={styles.chatBubble}>
+            <span className={styles.waitingInline}>
+              {[0, 1, 2].map((index) => (
+                <span key={index} className={styles.waitingDot} />
+              ))}
+            </span>
+          </div>
+        </div>
+      ) : waiting ? (
         <div className={styles.waiting}>
           {[0, 1, 2].map((index) => (
             <span key={index} className={styles.waitingDot} />
@@ -125,7 +152,7 @@ export const AssistantMessage = memo(function AssistantMessage({
           </span>
         </div>
       ) : null}
-      {!streaming && !refused && view.searchResults.length > 0 ? (
+      {!chatMode && !streaming && !refused && view.searchResults.length > 0 ? (
         <div
           className={clsx(styles.summary, panelEntry === summaryEntry && styles.summaryActive)}
           onClick={() => toggleSearchPanel(summaryEntry, view.searchResults)}
@@ -158,7 +185,7 @@ export const AssistantMessage = memo(function AssistantMessage({
               }}
             />
           </div>
-          <TokenUsage usage={message.usage} />
+          {chatMode ? null : <TokenUsage usage={message.usage} />}
           {isLast && canContinueReply(message) ? (
             <Button
               variant="outlined"

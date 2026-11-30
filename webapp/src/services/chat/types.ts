@@ -122,6 +122,8 @@ export type Session = {
   /** 建会话时选中的用户人设快照。 */
   userPersonaName?: string | null
   userPersonaContent?: string | null
+  /** 建会话时是否处于聊天模式（微信式气泡，AI 可发多条）。之后不可切换。 */
+  chatMode?: boolean
 }
 
 /** 会话列表元数据；消息只在打开会话时加载。 */

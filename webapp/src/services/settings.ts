@@ -55,6 +55,12 @@ type Settings = {
   autoReadAloud: boolean
   /** 朗读语速（0.75-1.5） */
   ttsSpeed: number
+  /** 新对话是否开启聊天模式（微信式气泡） */
+  chatModeEnabled: boolean
+  /** 聊天模式下用户头像（data URL）；空串用默认（登录头像或应用图标） */
+  chatModeUserAvatar: string
+  /** 聊天模式下 AI 头像（data URL）；空串用应用图标 */
+  chatModeAiAvatar: string
 }
 
 const KEYS = {
@@ -80,6 +86,9 @@ const KEYS = {
   lineScale: 'chat-demo:line-scale',
   autoReadAloud: 'chat-demo:auto-read-aloud',
   ttsSpeed: 'chat-demo:tts-speed',
+  chatModeEnabled: 'chat-demo:chat-mode-enabled',
+  chatModeUserAvatar: 'chat-demo:chat-mode-user-avatar',
+  chatModeAiAvatar: 'chat-demo:chat-mode-ai-avatar',
 } as const
 
 const read = (key: string) => {
@@ -183,6 +192,9 @@ export const useSettings = create<Settings>(() => ({
   lineScale: readNumber(KEYS.lineScale, 1, 0.9, 1.6),
   autoReadAloud: read(KEYS.autoReadAloud) === 'true',
   ttsSpeed: readNumber(KEYS.ttsSpeed, 1, 0.75, 1.5),
+  chatModeEnabled: read(KEYS.chatModeEnabled) === 'true',
+  chatModeUserAvatar: read(KEYS.chatModeUserAvatar) ?? '',
+  chatModeAiAvatar: read(KEYS.chatModeAiAvatar) ?? '',
 }))
 
 export const setLocale = (locale: Locale) => {
@@ -315,4 +327,26 @@ export const setTtsSpeed = (ttsSpeed: number) => {
   const clamped = Math.min(1.5, Math.max(0.75, ttsSpeed))
   write(KEYS.ttsSpeed, String(clamped))
   useSettings.setState({ ttsSpeed: clamped })
+}
+
+/** 新对话是否开启聊天模式 */
+export const setChatModeEnabled = (chatModeEnabled: boolean) => {
+  write(KEYS.chatModeEnabled, String(chatModeEnabled))
+  useSettings.setState({ chatModeEnabled })
+}
+
+/** 聊天模式头像：传空串恢复默认 */
+export const setChatModeAvatar = (value: { user?: string; ai?: string }) => {
+  const next: Partial<{ chatModeUserAvatar: string; chatModeAiAvatar: string }> = {}
+  if (value.user !== undefined) {
+    if (value.user) write(KEYS.chatModeUserAvatar, value.user)
+    else write(KEYS.chatModeUserAvatar, null)
+    next.chatModeUserAvatar = value.user
+  }
+  if (value.ai !== undefined) {
+    if (value.ai) write(KEYS.chatModeAiAvatar, value.ai)
+    else write(KEYS.chatModeAiAvatar, null)
+    next.chatModeAiAvatar = value.ai
+  }
+  useSettings.setState(next)
 }

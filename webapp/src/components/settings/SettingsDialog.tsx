@@ -1,6 +1,7 @@
 import clsx from 'clsx'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
+  IconTextChatOutline18,
   IconChevronRightOutline14,
   IconDarkOutline16,
   IconDataOutline16,
@@ -44,6 +45,7 @@ import {
   isChineseBrowser,
   setChatBackground,
   setChatBackgroundAdjust,
+  setChatModeAvatar,
   setLocale,
   setLocation,
   setReadingAdjust,
@@ -68,6 +70,7 @@ type SettingsPage =
   | 'root'
   | 'persona'
   | 'personalization'
+  | 'chatMode'
   | 'appearance'
   | 'language'
   | 'voice'
@@ -80,6 +83,7 @@ type SettingsPage =
 const pageTitles: Record<Exclude<SettingsPage, 'root'>, TranslationKey> = {
   persona: 'personaSettings',
   personalization: 'personalization',
+  chatMode: 'chatModeSettings',
   appearance: 'appearance',
   language: 'language',
   voice: 'settingsTtsVoice',
@@ -165,6 +169,7 @@ const SettingsPageView = () => {
         {page === 'root' ? <SettingsRoot onNavigate={setPage} /> : null}
         {page === 'persona' ? <PersonaSettings /> : null}
         {page === 'personalization' ? <PersonalizationSettings /> : null}
+        {page === 'chatMode' ? <ChatModeSettings /> : null}
         {page === 'appearance' ? <ThemeSetting /> : null}
         {page === 'language' ? <LocaleSetting /> : null}
         {page === 'voice' ? <TtsVoiceSetting /> : null}
@@ -263,6 +268,92 @@ const AccountSettings = () => {
   )
 }
 
+
+/** 聊天模式头像设置：用户 / AI 各一张，可选图或恢复默认 */
+const ChatModeSettings = () => {
+  const t = useTranslate()
+  const userAvatar = useSettings((state) => state.chatModeUserAvatar)
+  const aiAvatar = useSettings((state) => state.chatModeAiAvatar)
+  const account = useAccount()
+  const userInputRef = useRef<HTMLInputElement>(null)
+  const aiInputRef = useRef<HTMLInputElement>(null)
+
+  // 头像预览的默认值：用户优先登录头像，其次应用图标；AI 默认应用图标
+  const userPreview = userAvatar || (account.loggedIn && account.avatar ? account.avatar : LOGO_DATA_URL)
+  const aiPreview = aiAvatar || LOGO_DATA_URL
+
+  const pick = async (file: File | undefined, target: 'user' | 'ai') => {
+    if (!file) {
+      return
+    }
+    try {
+      const dataUrl = await compressImage(file)
+      setChatModeAvatar({ [target]: dataUrl })
+    } catch {
+      showToast({ key: 'chatModeAvatarFailed', type: 'error' })
+    }
+  }
+
+  return (
+    <div className={styles.subpage}>
+      <p className={styles.subpageHint}>{t('chatModeSettingsHint')}</p>
+      <div className={styles.chatModeAvatarRow}>
+        <span className={styles.chatModeAvatarLabel}>{t('chatModeUserAvatar')}</span>
+        <span className={styles.chatModeAvatarPreview}>
+          <img src={userPreview} alt="" />
+        </span>
+        <span className={styles.chatModeAvatarActions}>
+          <Button variant="outlined" size="s" onClick={() => userInputRef.current?.click()}>
+            {t('chatModeAvatarPick')}
+          </Button>
+          {userAvatar ? (
+            <Button variant="outlined" size="s" onClick={() => setChatModeAvatar({ user: '' })}>
+              {t('chatModeAvatarReset')}
+            </Button>
+          ) : null}
+        </span>
+        <input
+          ref={userInputRef}
+          type="file"
+          accept="image/*"
+          hidden
+          onChange={(event) => {
+            void pick(event.target.files?.[0], 'user')
+            event.target.value = ''
+          }}
+        />
+      </div>
+      <div className={styles.chatModeAvatarRow}>
+        <span className={styles.chatModeAvatarLabel}>{t('chatModeAiAvatar')}</span>
+        <span className={styles.chatModeAvatarPreview}>
+          <img src={aiPreview} alt="" />
+        </span>
+        <span className={styles.chatModeAvatarActions}>
+          <Button variant="outlined" size="s" onClick={() => aiInputRef.current?.click()}>
+            {t('chatModeAvatarPick')}
+          </Button>
+          {aiAvatar ? (
+            <Button variant="outlined" size="s" onClick={() => setChatModeAvatar({ ai: '' })}>
+              {t('chatModeAvatarReset')}
+            </Button>
+          ) : null}
+        </span>
+        <input
+          ref={aiInputRef}
+          type="file"
+          accept="image/*"
+          hidden
+          onChange={(event) => {
+            void pick(event.target.files?.[0], 'ai')
+            event.target.value = ''
+          }}
+        />
+      </div>
+      <p className={styles.subpageHint}>{t('chatModeAvatarPriorityHint')}</p>
+    </div>
+  )
+}
+
 /** 设置首页：分组列表，点每一项进入二级页面（类似 iOS 设置） */
 const SettingsRoot = ({ onNavigate }: { onNavigate: (page: SettingsPage) => void }) => {
   const t = useTranslate()
@@ -326,6 +417,12 @@ const SettingsRoot = ({ onNavigate }: { onNavigate: (page: SettingsPage) => void
           icon: <IconPaletteOutline16 />,
           label: t('personalization'),
           value: settings.chatBackground ? t('valueSet') : '',
+        },
+        {
+          page: 'chatMode',
+          icon: <IconTextChatOutline18 />,
+          label: t('chatModeSettings'),
+          value: '',
         },
         {
           page: 'appearance',

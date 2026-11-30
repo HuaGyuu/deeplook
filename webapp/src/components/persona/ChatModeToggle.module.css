@@ -1,0 +1,4 @@
+/* 聊天模式胶囊：复用 PersonaPicker 的 trigger 样式，这里只补一点选中强调 */
+.trigger {
+  flex-shrink: 0;
+}

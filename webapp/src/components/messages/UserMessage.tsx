@@ -16,6 +16,7 @@ import {
 } from './BranchSwitcher.js'
 import { MessageFile } from './MessageFile.js'
 import { CopyButton } from './CopyButton.js'
+import { useChatAvatars } from '../../services/chat/chatMode.js'
 import styles from './UserMessage.module.css'
 
 export const UserMessage = memo(function UserMessage({
@@ -27,6 +28,7 @@ export const UserMessage = memo(function UserMessage({
   busy,
   versions,
   onSelectVersion,
+  chatMode = false,
 }: {
   sessionId: string
   message: UserMessageType
@@ -37,8 +39,11 @@ export const UserMessage = memo(function UserMessage({
   busy: boolean
   versions: MessageVersions
   onSelectVersion: SelectMessageVersion
+  /** 聊天模式：右对齐头像 + 气泡 */
+  chatMode?: boolean
 }) {
   const t = useTranslate()
+  const { userAvatar } = useChatAvatars()
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(message.content)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
@@ -111,8 +116,30 @@ export const UserMessage = memo(function UserMessage({
         </div>
       ) : (
         <>
-          {message.content ? <div className={styles.bubble}>{message.content}</div> : null}
-          <div className={styles.bottom}>
+          {chatMode ? (
+            <div className={clsx(styles.chatRow, styles.chatRowUser)}>
+              <div className={styles.chatCol}>
+                {message.content ? <div className={styles.chatBubble}>{message.content}</div> : null}
+                <div className={clsx(styles.actions, styles.chatActions, isLast && styles.alwaysShow)}>
+                  {message.content ? <CopyButton text={message.content} /> : null}
+                  <IconButton
+                    icon={<IconEditOutline16 />}
+                    tooltip={t('editMessage')}
+                    tooltipPlacement="bottom"
+                    disabled={busy}
+                    onClick={() => {
+                      setDraft(message.content)
+                      setEditing(true)
+                    }}
+                  />
+                </div>
+              </div>
+              <img className={styles.chatAvatar} src={userAvatar} alt="" />
+            </div>
+          ) : (
+            message.content ? <div className={styles.bubble}>{message.content}</div> : null
+          )}
+          <div className={clsx(styles.bottom, chatMode && styles.bottomHidden)}>
             <div className={clsx(styles.actions, isLast && styles.alwaysShow)}>
               {message.content ? <CopyButton text={message.content} /> : null}
               <IconButton
