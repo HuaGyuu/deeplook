@@ -7,6 +7,7 @@ import {
   isNewerVersion,
   type LatestRelease,
 } from '../../services/update.js'
+import { showUpdatePrompt } from '../../services/updatePrompt.js'
 import { Button } from '../base/Button.js'
 import styles from './UpdateChecker.module.css'
 
@@ -44,7 +45,13 @@ export const UpdateChecker = () => {
     try {
       const latest = await checkLatestRelease()
       setRelease(latest)
-      setState(isNewerVersion(latest.version) ? 'available' : 'latest')
+      if (isNewerVersion(latest.version)) {
+        setState('available')
+        // 和启动时一致：弹出窗口展示更新内容
+        showUpdatePrompt(latest)
+      } else {
+        setState('latest')
+      }
     } catch (error) {
       setState('error')
       setMessage(error instanceof Error ? error.message : String(error))

@@ -24,6 +24,8 @@ import { closeSettings, ensureApiKey, handleSettingsBack, useSettingsDialog } fr
 import { SettingsDialog } from '../components/settings/SettingsDialog.js'
 import { Toast } from '../components/base/Toast.js'
 import { FirstRunNotice } from '../components/privacy/FirstRunNotice.js'
+import { UpdatePrompt } from '../components/update/UpdatePrompt.js'
+import { checkUpdateOnLaunch } from '../services/updatePrompt.js'
 import { AutoReadAloud } from '../components/messages/AutoReadAloud.js'
 import { showToast } from '../components/base/toastState.js'
 import { onUploadNotice } from '../services/attachments.js'
@@ -111,6 +113,12 @@ export const App = () => {
     markMounted()
     noteReady(ready)
   }, [ready])
+
+  // 启动后自动检查更新：延迟一点，避免和首屏渲染抢资源
+  useEffect(() => {
+    const timer = window.setTimeout(() => void checkUpdateOnLaunch(), 1500)
+    return () => window.clearTimeout(timer)
+  }, [])
 
   useEffect(() => {
     void initChat()
@@ -225,6 +233,7 @@ export const App = () => {
       <GlobalSearch />
       <SettingsDialog />
       <AutoReadAloud />
+      <UpdatePrompt />
       <FirstRunNotice />
       <Toast />
     </>
