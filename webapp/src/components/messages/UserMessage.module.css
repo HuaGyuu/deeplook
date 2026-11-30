@@ -127,7 +127,8 @@
 }
 
 .chatRowUser {
-  flex-direction: row-reverse;
+  /* 头像排在消息后面：正常方向 + 整体右对齐 */
+  justify-content: flex-end;
 }
 
 .chatCol {
