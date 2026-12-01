@@ -1,0 +1,111 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.usageHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.usageLabel {
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+}
+
+.usagePercent {
+  color: var(--dsw-alias-brand-text);
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.barTrack {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background-color: var(--dsw-alias-bg-layer-3);
+}
+
+.barFill {
+  height: 100%;
+  border-radius: 999px;
+  background-color: var(--dsw-alias-brand-primary);
+  transition: width 0.3s ease;
+
+  &[data-level='warn'] {
+    background-color: var(--dsw-static-amber-500);
+  }
+
+  &[data-level='high'] {
+    background-color: var(--dsw-alias-state-error-primary);
+  }
+}
+
+.barCaption {
+  margin-top: 6px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sectionTitle {
+  margin: 16px 0 4px;
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--dsw-alias-border-l1);
+  font-size: 13px;
+}
+
+.rowLabel {
+  color: var(--dsw-alias-label-secondary);
+}
+
+.rowValue {
+  color: var(--dsw-alias-label-primary);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.costRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid var(--dsw-alias-border-l2);
+  font-size: 13px;
+}
+
+.costValue {
+  color: var(--dsw-alias-brand-text);
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.empty {
+  margin: 8px 0;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
