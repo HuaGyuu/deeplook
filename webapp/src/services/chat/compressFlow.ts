@@ -8,6 +8,6 @@ export const compressToNewChat = async (session: Session, title: string): Promis
   if (!summary.trim()) {
     return false
   }
-  createCompressedSession(title, summary)
+  createCompressedSession(title, summary, session)
   return true
 }

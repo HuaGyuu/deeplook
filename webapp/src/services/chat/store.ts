@@ -525,12 +525,19 @@ export const newChat = () => {
 }
 
 /** 用压缩摘要开启一个新会话；摘要只进入请求的 system prompt，不显示为消息。 */
-export const createCompressedSession = (title: string, summary: string): string => {
+export const createCompressedSession = (
+  title: string,
+  summary: string,
+  source?: Session
+): string => {
   const now = Date.now()
   const persona = getSelectedPersona()
   const userPersona = persona ? getSelectedUserPersona() : null
-  // 压缩出的新会话沿用当前会话的聊天模式；没有当前会话时回落到设置
-  const currentSession = get().activeId ? getSession(get().activeId!) : undefined
+  // 压缩出的新会话沿用原会话的聊天模式。
+  // 导入的 DeepSeek 旧会话没有 chatMode 字段（undefined），必须按普通模式处理，
+  // 不能回落到全局设置，否则在新对话开过聊天模式后压缩导入会话会错误变成聊天模式。
+  const currentSession =
+    source ?? (get().activeId ? getSession(get().activeId!) : undefined)
   const session: Session = {
     id: createId(),
     title: title.trim() || '压缩对话',
@@ -543,7 +550,9 @@ export const createCompressedSession = (title: string, summary: string): string 
     personaContent: persona?.content ?? null,
     userPersonaName: userPersona?.name ?? null,
     userPersonaContent: userPersona?.content ?? null,
-    chatMode: currentSession?.chatMode ?? useSettings.getState().chatModeEnabled,
+    chatMode: currentSession
+      ? Boolean(currentSession.chatMode)
+      : useSettings.getState().chatModeEnabled,
   }
   touchSession(session.id)
   set((state) => ({
