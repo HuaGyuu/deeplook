@@ -2,10 +2,10 @@ import { getVisibleMessages } from './branches.js'
 import type { Message, Session } from './types.js'
 
 /**
- * DeepSeek flash 常见上下文上限。若服务端上限不同，只需改这里。
+ * 模型上下文上限：1M tokens。若服务端上限不同，只需改这里。
  * 80/90/100% 三个阈值都基于这个上限计算。
  */
-export const CONTEXT_WINDOW_TOKENS = 128_000
+export const CONTEXT_WINDOW_TOKENS = 1_000_000
 export const CONTEXT_WARNING_THRESHOLD = 80
 
 const estimateTextTokens = (text: string) => Math.ceil(text.length * 0.8)
