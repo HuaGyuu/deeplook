@@ -39,7 +39,10 @@ const entryName = (name: string) => {
 }
 
 /** STORE 流式写入；成品必须能再次导入。 */
-export const writeArchive = async (entries: { name: string; blob: Blob }[]): Promise<Blob> => {
+export const writeArchive = async (
+  entries: { name: string; blob: Blob }[],
+  onProgress?: (written: number, total: number) => void
+): Promise<Blob> => {
   if (entries.length >= ZIP64_COUNT) {
     throw new ArchiveLimitError()
   }
@@ -64,6 +67,9 @@ export const writeArchive = async (entries: { name: string; blob: Blob }[]): Pro
   })
 
   const expectedSize = dataSize + directorySize + 22
+  const totalBytes = prepared.reduce((sum, entry) => sum + entry.blob.size, 0)
+  let writtenBytes = 0
+  let lastPercent = -1
   const chunks: Blob[] = []
   let size = 0
   let completed = false
@@ -96,6 +102,15 @@ export const writeArchive = async (entries: { name: string; blob: Blob }[]): Pro
             invalid()
           }
           entry.push(value)
+          writtenBytes += value.byteLength
+          if (onProgress && totalBytes > 0) {
+            // 每跨过 1% 才回调一次，避免大图片产生过多状态更新
+            const percent = Math.floor((writtenBytes / totalBytes) * 100)
+            if (percent !== lastPercent) {
+              lastPercent = percent
+              onProgress(writtenBytes, totalBytes)
+            }
+          }
         }
         if (written !== blob.size) {
           invalid()
@@ -105,6 +120,8 @@ export const writeArchive = async (entries: { name: string; blob: Blob }[]): Pro
         await reader.cancel().catch(() => {})
         reader.releaseLock()
       }
+      // 让出一次宏任务，页面才有机会把进度画出来
+      await new Promise((resolve) => setTimeout(resolve, 0))
     }
     zip.end()
     if (!completed || size !== expectedSize) {

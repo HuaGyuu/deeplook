@@ -2003,23 +2003,50 @@ const ExportHistory = ({ disabled }: { disabled: boolean }) => {
   const empty = useChatStore((state) => state.sessions.length === 0)
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState<Status>(null)
+  const [progress, setProgress] = useState<number | null>(null)
+  const progressRef = useRef(0)
 
   const onExport = async () => {
     setBusy(true)
     setStatus(null)
+    setProgress(0)
+    progressRef.current = 0
     try {
-      const { name, blob } = await exportHistory()
+      // 读会话占前 30%，打包 ZIP（含图片）占后 70%
+      const { name, blob } = await exportHistory((event) => {
+        const ratio = event.total > 0 ? Math.min(1, event.done / event.total) : 0
+        const percent = Math.floor(event.phase === 'collect' ? ratio * 30 : 30 + ratio * 70)
+        if (percent < progressRef.current) {
+          return
+        }
+        progressRef.current = percent
+        setProgress(percent)
+        setStatus(
+          event.phase === 'collect'
+            ? { key: 'historyExportCollecting', params: { done: event.done, total: event.total } }
+            : { key: 'historyExportPacking', params: { percent } }
+        )
+      })
+      setProgress(100)
+      setStatus({ key: 'historyExportSaving' })
       const url = URL.createObjectURL(blob)
       const link = document.createElement('a')
       link.href = url
       link.download = name
       link.click()
       setTimeout(() => URL.revokeObjectURL(url), 10_000)
+      // 交给系统保存后没有回调：先提示保存中，稍后给出文件名，具体位置由系统提示
+      window.setTimeout(() => {
+        setStatus({ key: 'historyExportDone', params: { name } })
+        setBusy(false)
+        setProgress(null)
+      }, 800)
+      return
     } catch (error) {
       setStatus(errorStatus('historyExportFailed', error))
-    } finally {
-      setBusy(false)
     }
+    setBusy(false)
+    setProgress(null)
   }
 
   return (
@@ -2027,6 +2054,7 @@ const ExportHistory = ({ disabled }: { disabled: boolean }) => {
       label={t('exportAllLabel')}
       description={t('historyExportDescription')}
       status={status}
+      progress={progress ?? undefined}
       action={
         <Button
           variant="outlined"

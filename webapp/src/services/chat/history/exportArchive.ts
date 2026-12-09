@@ -10,9 +10,11 @@ const json = (value: unknown) => new Blob([JSON.stringify(value)], { type: 'appl
 /**
  * 按导出格式生成 ZIP：manifest → 全部会话 JSON → index → 全部图片。没有账号信息，不写 user.json。
  * 只写出本地有原件的图片，每个会话目录各写一份；其他附件只有元数据。
+ * writeProgress 上报打包阶段已写入的字节数，供界面显示进度。
  */
 export const exportArchive = async (
-  sessions: Iterable<Session> | AsyncIterable<Session>
+  sessions: Iterable<Session> | AsyncIterable<Session>,
+  writeProgress?: (written: number, total: number) => void
 ): Promise<Blob> => {
   const manifest: Manifest = { export_format_version: EXPORT_FORMAT_VERSION }
   const entries = [{ name: MANIFEST_PATH, blob: json(manifest) }]
@@ -46,5 +48,5 @@ export const exportArchive = async (
     index.push(toIndexEntry(data))
   }
   entries.push({ name: INDEX_PATH, blob: json(index) })
-  return writeArchive(entries.concat(imageEntries))
+  return writeArchive(entries.concat(imageEntries), writeProgress)
 }

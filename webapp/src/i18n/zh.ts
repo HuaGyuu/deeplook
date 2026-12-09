@@ -352,6 +352,10 @@ accountManagement: '账号管理',
   historyImported: '已导入 {count} 个对话',
   historyImportFailed:
     '文件导入失败，可能是文件格式错误或使用了旧版的对话导出 ZIP 文件，请前往 DeepSeek 重新导出历史对话文件后再次导入。',
+  historyExportCollecting: '正在整理会话 {done}/{total}',
+  historyExportPacking: '正在打包文件 {percent}%',
+  historyExportSaving: '正在保存文件…',
+  historyExportDone: '已导出 {name}，保存在系统「下载」目录',
   historyExportFailed: '导出失败：{message}',
   exportAllLabel: '导出所有历史对话',
   historyExportDescription:

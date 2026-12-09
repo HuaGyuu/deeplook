@@ -306,7 +306,8 @@ public class MainActivity extends AppCompatActivity {
                             try (OutputStream out = getContentResolver().openOutputStream(target)) {
                                 if (out != null) {
                                     copy(pendingDownloadFile, out);
-                                    toastOnUi(R.string.download_saved_toast,
+                                    // 用户自己在保存界面选的目录，不声称保存在「下载」
+                                    toastOnUi(R.string.download_saved_generic,
                                             pendingDownloadName == null ? "" : pendingDownloadName);
                                 }
                             } catch (IOException e) {

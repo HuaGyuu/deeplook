@@ -16,11 +16,20 @@ const enqueueBackup = <T>(run: () => Promise<T>): Promise<T> => {
 
 const backupFileName = (date: Date) => `deepseek_data-${formatDate(date)}.zip`
 
+/** 导出进度：collect 读会话与图片，write 打包 ZIP；done/total 分别是会话数和字节数。 */
+export type ExportProgress =
+  | { phase: 'collect'; done: number; total: number }
+  | { phase: 'write'; done: number; total: number }
+
 /** 导出为历史会话导出格式的 ZIP，可再次导入。 */
-export const exportHistory = (): Promise<{ name: string; blob: Blob }> =>
+export const exportHistory = (
+  onProgress?: (progress: ExportProgress) => void
+): Promise<{ name: string; blob: Blob }> =>
   enqueueBackup(async () => {
     // 列表和已加载内容保留导出开始时的快照；未打开的会话逐条读取，不填满详情缓存。
     const { sessions, sessionCache } = useChatStore.getState()
+    const totalSessions = sessions.length
+    let processed = 0
     async function* readSessions(): AsyncGenerator<Session> {
       for (const summary of sessions) {
         const session = Object.hasOwn(sessionCache, summary.id)
@@ -29,13 +38,17 @@ export const exportHistory = (): Promise<{ name: string; blob: Blob }> =>
         if (!session) {
           throw new Error(`History session disappeared during export: ${summary.id}`)
         }
+        processed += 1
+        onProgress?.({ phase: 'collect', done: processed, total: totalSessions })
         // 详情读取期间可能重命名，归档标题与开始时的列表保持一致。
         yield { ...session, ...summary }
       }
     }
     const { exportArchive } = await import('./history/exportArchive.js')
     const now = new Date()
-    const blob = await exportArchive(readSessions())
+    const blob = await exportArchive(readSessions(), (written, total) =>
+      onProgress?.({ phase: 'write', done: written, total })
+    )
     return { name: backupFileName(now), blob }
   })
 
